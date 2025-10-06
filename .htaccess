@@ -1,0 +1,21 @@
+Options -MultiViews
+RewriteEngine On
+RewriteBase /eteba.chale.group/
+
+# Dev CSP: allow jsDelivr, inline scripts, eval (for Babel), and blob URLs.
+# Remove or harden for production.
+<IfModule mod_headers.c>
+Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://js.stripe.com https://www.paypal.com blob:; connect-src 'self' http://localhost http://localhost:80 https://*.paypal.com https://www.paypal.com https://js.stripe.com; frame-src 'self' https://www.paypal.com https://*.paypal.com https://js.stripe.com; font-src 'self' data:;"
+</IfModule>
+
+# Let API endpoint and storage pass through without SPA rewrite
+RewriteRule ^backend/public/ - [L]
+RewriteRule ^storage/ - [L]
+
+# Serve existing files/folders directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Fallback to index.html for SPA routes
+RewriteRule . index.html [L]
